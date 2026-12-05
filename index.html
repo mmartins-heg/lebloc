@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ee">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/le-bloc-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/le-bloc-180.png">
+  <title>Le Bloc — Idées de dessin</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --paper: #f6f4ee;
+      --ink: #202135;
+      --muted: #59596a;
+      --line: #dedbd3;
+      --accent: #5547bf;
+      --lime: #e3fa91;
+      font-family: system-ui, sans-serif;
+    }
+    body { margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--paper); color: var(--ink); }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid #7162ea; outline-offset: 4px; }
+    .wrap { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .top { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 1.12rem; font-weight: 800; letter-spacing: -.045em; }
+    .brand-icon { position: relative; width: 34px; height: 34px; border-radius: 9px; background: var(--accent); }
+    .brand-icon::before { content: ""; position: absolute; inset: 8px 9px; border: 1.5px solid white; border-radius: 2px; transform: rotate(-13deg); }
+    .brand-icon::after { content: ""; position: absolute; left: 13px; top: 15px; width: 9px; height: 4px; border-block: 1px solid white; transform: rotate(-13deg); }
+    .offline, .eyebrow, .level-number, .card-label, .piece-label { font: 700 .71rem/1.4 ui-monospace, Consolas, monospace; letter-spacing: .095em; text-transform: uppercase; }
+    .offline { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .offline::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #388057; }
+    .top-links { display: flex; align-items: center; gap: clamp(10px, 3vw, 24px); }
+    .carnet-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: .88rem; font-weight: 750; text-underline-offset: .22em; }
+    .install { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: #fffdfa; color: var(--accent); font-size: .83rem; font-weight: 750; }
+    .intro { padding-block: 58px 40px; }
+    .eyebrow { color: var(--accent); margin: 0 0 12px; }
+    h1 { font-size: clamp(2.6rem, 6vw, 4.65rem); letter-spacing: -.077em; line-height: 1; margin: 0; font-weight: 820; }
+    .intro > p:last-child { margin: 18px 0 0; color: var(--muted); max-width: 56ch; line-height: 1.6; }
+    .layout { display: grid; grid-template-columns: minmax(220px, 276px) minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 48px; }
+    fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: 13px; font-weight: 800; letter-spacing: -.02em; }
+    .levels { display: grid; gap: 9px; }
+    .level { position: relative; display: block; cursor: pointer; }
+    .level input { position: absolute; opacity: 0; top: 20px; right: 15px; }
+    .level-content { position: relative; display: grid; gap: 4px; min-height: 108px; align-content: center; padding: 14px 42px 14px 17px; border: 1px solid var(--line); border-radius: 13px; background: #fffdfa; }
+    .level-content::after { content: ""; position: absolute; top: 19px; right: 15px; width: 15px; height: 15px; border: 1px solid #aaa7b4; border-radius: 50%; }
+    .level-number { color: var(--muted); }
+    .level-name { font-size: 1.01rem; font-weight: 800; letter-spacing: -.02em; }
+    .level-desc { color: var(--muted); font-size: .83rem; line-height: 1.4; }
+    .level input:checked + .level-content { background: #eeebfc; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .level input:checked + .level-content::after { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 4px, transparent 4.5px); }
+    .level input:checked + .level-content .level-number { color: var(--accent); }
+    .level input:focus-visible + .level-content { outline: 3px solid #7162ea; outline-offset: 3px; }
+    .level:hover .level-content { border-color: var(--accent); }
+    .result { min-width: 0; }
+    .card { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 340px; padding: clamp(22px, 4vw, 36px); border-radius: 19px; background: #24243d; color: #fbf9ff; }
+    .prompt-panel { display: contents; }
+    .card::before { content: ""; position: absolute; z-index: -2; inset: 0; pointer-events: none; background: radial-gradient(circle at 88% 13%, #3b345a, transparent 60%), radial-gradient(#a6a0cb30 1px, transparent 1px) 0 0 / 18px 18px; }
+    canvas { position: absolute; z-index: -1; width: 180px; height: 144px; right: 19px; top: 17px; pointer-events: none; opacity: .85; }
+    .card-label { display: flex; align-items: center; gap: 8px; color: #d6ccff; margin: 0; }
+    .card-label span { font-size: 1rem; line-height: 1; }
+    .prompt-box { flex: 1; display: flex; align-items: center; padding: 36px 128px 31px 0; }
+    .prompt { margin: 0; font-family: Georgia, serif; font-size: clamp(1.85rem, 3.1vw, 2.65rem); line-height: 1.16; letter-spacing: -.035em; overflow-wrap: break-word; }
+    .prompt strong { color: var(--lime); font-weight: inherit; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px solid #ffffff29; padding-top: 18px; }
+    .actions button { min-height: 44px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; font-size: .89rem; font-weight: 760; }
+    .generate { background: var(--lime); color: #24243d; }
+    .generate:hover { background: #f0ffbb; }
+    .generate:disabled { background: #d2d0e0; color: #444258; cursor: default; }
+    .generate span { font-size: 1.2em; margin-right: 5px; }
+    .actions .secondary { background: transparent; color: #f4efff; border-color: #ffffff42; }
+    .actions .secondary:hover { background: #ffffff16; }
+    .save [aria-hidden] { margin-right: 5px; color: var(--lime); }
+    .actions button:focus-visible { outline-color: #ddd0ff; }
+    .status { color: #e4dcff; font-size: .81rem; }
+    .lock-toggle, .copy-icon { display: none; }
+    .pieces { margin: 12px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .piece { position: relative; background: #fffdfa; border: 1px solid var(--line); border-radius: 10px; padding: 12px 52px 12px 14px; }
+    .piece[hidden] { display: none; }
+    .piece-label { color: var(--accent); }
+    .piece dd { margin: 4px 0 0; font-size: .88rem; line-height: 1.4; overflow-wrap: break-word; }
+    .lock { position: absolute; display: grid; place-items: center; top: 50%; right: 4px; width: 44px; height: 44px; transform: translateY(-50%); border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+    .lock:hover { background: #f0edf8; }
+    .lock[aria-pressed="true"] { color: var(--accent); background: #eeebfc; }
+    .lock-icon { position: relative; width: 14px; height: 10px; margin-top: 6px; border: 1.5px solid currentColor; border-radius: 3px; }
+    .lock-icon::before { content: ""; position: absolute; bottom: 100%; left: 6px; width: 5px; height: 6px; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
+    .lock[aria-pressed="true"] .lock-icon::before { left: 50%; transform: translateX(-50%); }
+    .carnet { margin-bottom: 48px; padding: clamp(18px, 4vw, 32px); border: 1px solid var(--line); border-radius: 19px; background: #fffdfa; scroll-margin-top: 16px; }
+    .carnet h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.04em; }
+    .carnet p { overflow-wrap: anywhere; }
+    .carnet-message { margin: 8px 0 0; font-size: .9rem; color: var(--muted); }
+    .carnet-message:empty { display: none; }
+    .carnet-list { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .carnet-list:empty { display: none; }
+    .carnet-list li { display: flex; justify-content: space-between; align-items: start; gap: 8px 16px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .carnet-list p { flex: 1 1 240px; margin: 0; align-self: center; font-family: Georgia, serif; font-size: 1.11rem; line-height: 1.45; }
+    .remove { min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--accent); font-size: .83rem; font-weight: 700; }
+    .remove:hover { background: #eeebfc; }
+    @media (max-width: 760px) {
+      .wrap { width: min(520px, calc(100% - 32px)); }
+      .top { min-height: 60px; gap: 8px; }
+      .brand { gap: 8px; white-space: nowrap; }
+      .offline { display: none; }
+      .intro, legend, .level-number, .level-desc { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .layout { grid-template-columns: 1fr; gap: 12px; padding-block: 14px 28px; }
+      .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #eeebfc; }
+      .level-content { min-height: 44px; padding: 6px; place-items: center; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: center; }
+      .level-content::after { content: none; }
+      .level-name { font-size: .93rem; }
+      .level input:checked + .level-content { background: #fffdfa; color: var(--accent); border-color: #e2dcf5; box-shadow: 0 1px 3px #24243d15; }
+      .card { display: block; min-height: 0; padding: 0; overflow: visible; background: none; color: var(--ink); }
+      .card::before { content: none; }
+      .prompt-panel { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 224px; padding: 18px; overflow: hidden; border-radius: 18px; color: #fbf9ff; background: #24243d; }
+      .prompt-panel::before { content: ""; position: absolute; z-index: -2; inset: 0; background: radial-gradient(circle at 88% 0, #483c68, transparent 65%), radial-gradient(#a6a0cb38 1px, transparent 1px) 0 0 / 15px 15px; }
+      canvas { width: 92px; height: 74px; right: 9px; top: 6px; opacity: .65; }
+      .prompt-box { padding: 33px 0 4px; }
+      .prompt { font-size: clamp(1.62rem, 6.4vw, 2.15rem); }
+      .actions { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 8px; margin-top: 9px; padding: 0; border: 0; }
+      .actions button { padding: 6px 4px; }
+      .actions .generate { grid-column: 1 / -1; min-height: 50px; }
+      .actions .secondary { color: #45349c; background: #eeebfc; border-color: #e5def7; }
+      .actions .secondary:hover, .actions .lock-toggle[aria-expanded="true"] { background: #e3dbfb; }
+      .actions button:focus-visible { outline-color: var(--accent); }
+      .save [aria-hidden] { color: inherit; margin-right: 3px; }
+      .lock-toggle { display: block; }
+      .lock-toggle .lock-count { font-variant-numeric: tabular-nums; }
+      .copy-label { display: none; }
+      .copy-icon { position: relative; display: inline-block; width: 16px; height: 16px; vertical-align: middle; }
+      .copy-icon::before, .copy-icon::after { content: ""; position: absolute; width: 9px; height: 11px; border: 1.5px solid currentColor; border-radius: 2px; }
+      .copy-icon::before { left: 0; top: 0; }
+      .copy-icon::after { right: 0; bottom: 0; background: #eeebfc; }
+      .status { grid-column: 1 / -1; color: var(--muted); }
+      .status:empty, .pieces[data-collapsed="true"] { display: none; }
+      .pieces { grid-template-columns: 1fr; }
+      .carnet { margin-bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"></span>Le Bloc</div>
+      <div class="top-links">
+        <a class="carnet-link" href="#carnet">Mon carnet</a>
+        <button class="install" id="install" type="button" hidden>Installer</button>
+        <span class="offline">Hors ligne</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <p class="eyebrow">Générateur d’idées de dessin</p>
+      <h1>À vos crayons&nbsp;!</h1>
+      <p>Choisissez une difficulté et laissez le hasard décider quoi dessiner.</p>
+    </div>
+    <div class="layout">
+      <fieldset>
+        <legend>Difficulté</legend>
+        <div class="levels">
+          <label class="level">
+            <input type="radio" name="difficulty" value="simple" checked>
+            <span class="level-content">
+              <span class="level-number">Niveau 1</span>
+              <span class="level-name">Croquis</span>
+              <span class="level-desc">Un personnage et une action.</span>
+            </span>
+          </label>
+          <label class="level">
+            <input type="radio" name="difficulty" value="advanced">
+            <span class="level-content">
+              <span class="level-number">Niveau 2</span>
+              <span class="level-name">Mise en scène</span>
+              <span class="level-desc">Ajoute un lieu et un but ou un objet.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+      <section class="result" aria-labelledby="subject-heading">
+        <div class="card">
+          <div class="prompt-panel">
+            <canvas id="sketch" width="360" height="288" aria-hidden="true"></canvas>
+            <h2 class="card-label" id="subject-heading"><span aria-hidden="true">✦</span> Sujet à dessiner</h2>
+            <div class="prompt-box">
+              <p class="prompt" aria-live="polite" aria-atomic="true"><strong id="subject"></strong><span id="scene"></span></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="generate" type="button" id="generate"><span aria-hidden="true">↻</span>Nouvelle idée</button>
+            <button class="secondary save" type="button" id="save"><span id="save-icon" aria-hidden="true">☆</span><span id="save-label">Enregistrer</span></button>
+            <button class="secondary" type="button" id="copy" aria-label="Copier le sujet"><span class="copy-label">Copier</span><span class="copy-icon" aria-hidden="true"></span></button>
+            <button class="secondary lock-toggle" type="button" id="lock-toggle" aria-controls="pieces" aria-expanded="false">Cadenas<span class="lock-count" id="lock-count"></span></button>
+            <span class="status" id="status" role="status"></span>
+          </div>
+        </div>
+        <dl class="pieces" id="pieces" data-collapsed="true" aria-label="Éléments du sujet">
+          <div class="piece">
+            <dt class="piece-label">Personnage</dt>
+            <dd><span id="character"></span><button class="lock" type="button" data-lock="character" aria-pressed="false" aria-label="Garder le personnage" title="Garder le personnage"><span class="lock-icon" aria-hidden="true"></span></button></dd>
+          </div>
+          <div class="piece">
+            <dt class="piece-label">Action</dt>
+            <dd><span id="action"></span><button class="lock" type="button" data-lock="action" aria-pressed="false" aria-label="Garder l’action" title="Garder l’action"><span class="lock-icon" aria-hidden="true"></span></button></dd>
+          </div>
+          <div class="piece" id="place-piece" hidden>
+            <dt class="piece-label">Lieu</dt>
+            <dd><span id="place"></span><button class="lock" type="button" data-lock="place" aria-pressed="false" aria-label="Garder le lieu" title="Garder le lieu"><span class="lock-icon" aria-hidden="true"></span></button></dd>
+          </div>
+          <div class="piece" id="detail-piece" hidden>
+            <dt class="piece-label" id="detail-label"></dt>
+            <dd><span id="detail"></span><button class="lock" type="button" data-lock="detail" aria-pressed="false" aria-label="Garder le but ou l’objet" title="Garder le but ou l’objet"><span class="lock-icon" aria-hidden="true"></span></button></dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+    <section class="carnet" id="carnet" aria-labelledby="carnet-heading">
+      <h2 id="carnet-heading" tabindex="-1">Mon carnet</h2>
+      <p class="carnet-message" id="carnet-message" role="status"></p>
+      <ul class="carnet-list" id="carnet-list" role="list"></ul>
+    </section>
+  </main>
+  <script>
+    const characters = [
+      ["une loutre", "un hérisson", "un poulpe", "une grenouille", "un renard", "un capybara", "une pieuvre", "un escargot", "un manchot", "une chouette", "une méduse", "un raton laveur"],
+      [
+        "un dragon miniature", "un fantôme timide", "une sirène", "un robot rouillé", "une licorne", "un géant de pierre", "une sorcière", "un loup-garou", "une fée maladroite", "un extraterrestre", "une momie", "un petit troll",
+        "un korrigan", "une vouivre", "un farfadet", "un kitsune à neuf queues", "un kappa", "une yuki-onna", "une selkie", "un kelpie", "un djinn", "Baba Yaga", "Anansi l’araignée", "un nisse", "un phénix", "un griffon", "une dryade", "un sphinx", "une gargouille vivante", "un ogre végétarien", "une ondine", "un golem d’argile"
+      ],
+      ["une astronaute", "un boulanger", "une vétérinaire", "un facteur", "une détective", "un jardinier", "une horlogère", "un pompier", "une photographe", "une apicultrice", "un chef d’orchestre", "une bibliothécaire"]
+    ];
+    const actions = [
+      "jongle avec des citrons", "tricote une écharpe", "danse le tango", "répare un vélo", "prépare des crêpes", "observe les étoiles", "fait du patin à roulettes", "peint un portrait", "plie un origami", "joue du violon", "souffle des bulles", "construit une cabane", "fait une sieste", "cherche un trésor", "fait du yoga", "monte une tente", "apprend à faire du cerf-volant", "arrose des fleurs", "fabrique un masque", "compose une chanson", "écrit une carte postale", "joue aux échecs", "sculpte un bloc de glace", "décore un gâteau",
+      "recoud une ombre déchirée", "fait éclore des étoiles", "prépare une potion qui change de couleur", "raconte un secret à un arbre", "apprend à voler sur un tapis", "embouteille des éclairs", "apprend à une gargouille à danser", "cartographie un labyrinthe mouvant", "attrape des rêves au filet", "rafistole un arc-en-ciel", "fait pousser une forêt en miniature", "organise un bal pour des fantômes",
+
+      // Gestes du quotidien.
+      "beurre une tartine",
+      "épluche une orange en spirale",
+      "étend un drap qui claque au vent",
+      "balaie un tas de feuilles",
+      "recoud un bouton",
+      "lace une chaussure",
+      "taille un crayon",
+      "plie des serviettes",
+      "pétrit de la pâte à pain",
+      "essore une éponge",
+      "lave une vitre à la raclette",
+      "empile des assiettes",
+      "récupère un biscuit au fond d’un bocal",
+      "porte un panier plein de pommes",
+      "ouvre un paquet cadeau",
+
+      // Poses et mouvements.
+      "se tient en équilibre sur une jambe",
+      "grimpe à une corde à la force des bras",
+      "se glisse sous une branche basse",
+      "fait la roue",
+      "marche sur la pointe des pieds",
+      "renvoie un ballon de la tête",
+      "franchit une flaque d’un bond",
+      "fait le poirier",
+      "pousse une caisse trop lourde",
+      "esquive une volée de plumes",
+      "s’étire de tout son long",
+      "rampe sous un filet",
+      "se suspend par les genoux",
+      "rattrape un chapeau emporté par le vent",
+      "se recroqueville sous une couverture",
+
+      // Actions merveilleuses.
+      "sort une lune miniature de sa poche",
+      "berce un œuf de dragon",
+      "déplie un escalier de papier",
+      "coiffe un nuage avec un peigne",
+      "tisse une toile de fils lumineux",
+      "donne à manger à une ombre affamée",
+      "essuie les larmes d’une statue",
+      "accorde une harpe aux cordes de lumière",
+      "promène une comète en laisse",
+      "saisit son reflet avec une pince",
+      "remonte un soleil mécanique",
+      "dépose une couronne de glace sur la tête d’une grenouille",
+      "fait sortir des lucioles d’une bulle de savon",
+      "range un orage dans une boîte d’allumettes"
+    ];
+    const places = [
+      "dans une gare abandonnée", "sur le toit d’un immeuble", "au fond de l’océan", "dans un musée vide", "sur la Lune", "dans une serre tropicale", "au milieu d’un désert de sel", "dans un train de nuit", "sur une île flottante", "dans une fête foraine", "au sommet d’un phare", "devant un volcan", "dans une forêt de champignons géants", "au marché sous la pluie", "dans un atelier encombré", "sur la banquise", "dans un vieux théâtre", "au milieu d’un village enneigé",
+      "dans un palais sous les vagues", "au pied d’un arbre qui parle", "dans un château de verre", "dans une maison sur pattes de poule", "dans un marché caché sous les racines d’un chêne", "sur un pont gardé par un troll", "dans une bibliothèque où les livres flottent", "au bord d’un lac aux eaux lumineuses", "dans une ville suspendue aux nuages", "dans une clairière entourée de pierres levées", "dans une grotte dont l’écho répond", "dans un verger qui fleurit uniquement la nuit",
+
+      // Quotidien.
+      "dans une laverie automatique", "derrière le comptoir d’une boulangerie", "dans une cour de récréation", "sous un abribus couvert d’affiches", "dans la réserve d’une friperie",
+      "dans une cuisine de cantine", "dans le hall d’une piscine municipale", "au milieu d’un jardin partagé", "dans une cage d’escalier en colimaçon", "sur un quai de déchargement encombré de cagettes",
+
+      // Merveilleux.
+      "sur un escalier taillé dans un nuage", "dans une serre où poussent des lanternes", "dans une rue où les maisons ont des roues", "au bord d’un fleuve qui coule vers le ciel", "dans une cuisine où il neige",
+      "dans le ventre d’une baleine de verre", "dans un observatoire rempli de planètes miniatures", "sur une plage où le sable dessine des constellations", "sur le quai d’un train qui traverse les rêves", "sur un récif de cristal",
+
+      // Contes et folklore.
+      "dans une chaumière au toit de pain d’épices", "dans un cercle de fées au milieu d’un pré", "au pied d’un haricot qui grimpe jusqu’aux nuages", "dans le grenier d’une ferme gardée par un nisse", "sur une plage où sèchent des peaux de phoque",
+      "à l’entrée d’un terrier de tanukis", "dans une forge où des nains travaillent l’or", "sur le sentier des feux follets", "dans une salle de festin sous un tertre", "dans un château envahi par les ronces"
+    ];
+    const goals = [
+      "retrouver le chemin du retour", "gagner un pari", "apprivoiser un nuage", "faire rire un ami", "retarder le lever du soleil", "attirer l’attention d’un oiseau", "gagner un concours", "envoyer un message secret", "faire venir la pluie", "convaincre un géant de l’aider", "préparer une surprise", "ouvrir un passage secret",
+      "lever une malédiction", "rendre sa voix à la forêt", "empêcher la Lune de tomber", "réveiller un royaume endormi", "retrouver le nom d’une étoile", "libérer une rivière enchantée de la glace", "faire réapparaître une île engloutie", "rendre son reflet à un fantôme",
+
+      // Quotidien.
+      "attraper le dernier bus", "retrouver un doudou oublié", "livrer un gâteau sans l’abîmer", "récupérer une clé tombée dans une bouche d’égout", "rentrer avant que l’orage éclate",
+      "remplir la vitrine avant l’ouverture", "éviter de réveiller le voisin", "retrouver la dernière pièce d’un puzzle", "accrocher l’étoile au sommet du sapin", "faire sécher des chaussettes avant le départ",
+
+      // Merveilleux.
+      "empêcher un château de fondre", "donner des ailes à une barque", "rattraper une ombre avant la tombée de la nuit", "sauver la dernière fleur de verre", "rassembler les morceaux d’une constellation",
+      "rallumer les lucioles d’une ville", "rendre leur poids à des maisons flottantes", "redonner des couleurs à un jardin gris", "apprendre à un volcan à chuchoter", "amarrer ensemble deux îles à la dérive",
+
+      // Contes et folklore.
+      "rapporter une pantoufle de verre avant minuit", "libérer un djinn de sa lampe", "rendre à une selkie sa peau de phoque", "empêcher un géant de couper le haricot magique", "deviner le vrai nom d’un lutin",
+      "faire sortir un korrigan de sous un menhir", "apaiser l’esprit du vieux moulin", "rompre le sort d’un prince changé en grenouille", "résoudre l’énigme d’un sphinx", "raccompagner un enfant égaré par les feux follets"
+    ];
+    const objects = [
+      "un parapluie troué", "une boussole cassée", "une lampe à huile", "une grosse clé en cuivre", "un miroir de poche", "une boîte à musique", "une valise à pois", "un téléphone à cadran", "un arrosoir doré", "une paire de jumelles", "un ballon rouge", "un sablier fêlé",
+      "une lanterne qui contient une étoile", "un grimoire bavard", "un tapis volant", "une plume de phénix", "une pomme d’or", "une bobine de fil invisible", "une cloche qui fait tomber la neige", "une carte qui se redessine toute seule", "une citrouille qui brille de l’intérieur", "une montre qui fait reculer le temps", "un coquillage qui murmure des prophéties", "un anneau plus froid que la glace",
+
+      // Quotidien.
+      "un panier à linge débordant", "un thermos cabossé", "une botte de pluie jaune", "un sac en papier taché de farine", "un ticket de bus froissé", "une tasse ébréchée",
+      "un réveil à deux cloches", "une pile de journaux ficelés", "une raquette sans cordage", "une boîte à couture en fer-blanc", "une passoire en émail bleu", "un appareil photo jetable",
+
+      // Merveilleux.
+      "un gant rempli de poussière de comète", "une théière qui verse des nuages", "un pinceau qui peint dans le vide", "une fiole de nuit liquide", "une couronne de flammes froides", "un globe de neige qui renferme une tempête miniature",
+      "une boîte aux lettres ailée", "un accordéon dont s’échappent des papillons", "une chandelle qui projette des ombres colorées", "une paire de lunettes qui rend le vent visible", "un manteau tissé de pluie", "un œuf transparent qui contient un minuscule océan",
+
+      // Contes et folklore.
+      "des bottes de sept lieues", "une quenouille enchantée", "une pantoufle de verre fendue", "un fuseau emmêlé dans de la laine rouge", "une lampe de djinn grognon", "une ceinture de géant à boucle de fer",
+      "un bol de lait laissé aux fées", "un tambour en peau de troll", "un masque de renard en papier mâché", "une feuille de lotus assez grande pour porter un kappa", "un panier de galettes couvert d’un tissu rouge", "une graine de haricot qui fait craquer son pot"
+    ];
+
+    const byId = (id) => document.getElementById(id);
+    function pick(items, previous) {
+      const choices = items.filter((item) => item !== previous);
+      return choices[Math.floor(Math.random() * choices.length)];
+    }
+    const capitalize = (phrase) => phrase[0].toLocaleUpperCase("fr") + phrase.slice(1);
+    const locked = new Set();
+    const lockButtons = [...document.querySelectorAll("[data-lock]")];
+    const carnetKey = "le-bloc.carnet.v1";
+    let savedIdeas = [];
+    let idea;
+
+    function currentPhrase() {
+      return byId("subject").textContent + byId("scene").textContent;
+    }
+
+    function readCarnet() {
+      const stored = JSON.parse(localStorage.getItem(carnetKey) ?? "[]");
+      if (!Array.isArray(stored) || stored.some((phrase) => typeof phrase !== "string")) {
+        throw new Error("Format du carnet invalide");
+      }
+      return stored;
+    }
+
+    function updateSaveButton() {
+      const saved = savedIdeas.includes(currentPhrase());
+      byId("save-icon").textContent = saved ? "★" : "☆";
+      byId("save-label").textContent = saved ? "Enregistrée" : "Enregistrer";
+    }
+
+    function renderCarnet() {
+      const rows = savedIdeas.map((phrase, index) => {
+        const row = document.createElement("li");
+        const text = document.createElement("p");
+        text.textContent = phrase;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove";
+        remove.textContent = "Retirer";
+        remove.setAttribute("aria-label", `Retirer du carnet · ${phrase}`);
+        remove.addEventListener("click", () => {
+          if (!changeCarnet(phrase, false)) return;
+          const buttons = byId("carnet-list").querySelectorAll("button");
+          (buttons[Math.min(index, buttons.length - 1)] ?? byId("carnet-heading")).focus();
+        });
+        row.append(text, remove);
+        return row;
+      });
+      byId("carnet-list").replaceChildren(...rows);
+      byId("carnet-message").textContent = rows.length ? "" : "Les idées enregistrées apparaîtront ici.";
+      updateSaveButton();
+    }
+
+    function loadCarnet() {
+      try {
+        savedIdeas = readCarnet();
+      } catch {
+        byId("carnet-message").textContent = "Le carnet est inaccessible dans ce navigateur.";
+        return;
+      }
+      renderCarnet();
+    }
+
+    function changeCarnet(phrase, keep) {
+      let alreadySaved;
+      try {
+        const stored = readCarnet();
+        alreadySaved = stored.includes(phrase);
+        const next = keep ? [phrase, ...stored] : stored.filter((entry) => entry !== phrase);
+        if (keep !== alreadySaved) localStorage.setItem(carnetKey, JSON.stringify(next));
+        savedIdeas = keep === alreadySaved ? stored : next;
+      } catch {
+        const message = keep ? "Impossible d’enregistrer cette idée dans le navigateur." : "Impossible de retirer cette idée du carnet.";
+        byId(keep ? "status" : "carnet-message").textContent = message;
+        return false;
+      }
+      renderCarnet();
+      if (keep) byId("status").textContent = alreadySaved ? "Déjà dans le carnet." : "Ajoutée au carnet.";
+      return true;
+    }
+
+    function updateGenerateButton() {
+      const visibleLocks = lockButtons.filter((button) => !button.closest(".piece").hidden);
+      const lockCount = visibleLocks.filter((button) => locked.has(button.dataset.lock)).length;
+      const allVisibleLocked = lockCount === visibleLocks.length;
+      byId("generate").disabled = allVisibleLocked;
+      byId("lock-count").textContent = lockCount ? ` (${lockCount})` : "";
+      byId("status").textContent = allVisibleLocked ? "Déverrouillez un élément pour relancer le tirage." : "";
+    }
+
+    function renderIdea() {
+      const advanced = document.querySelector('input[name="difficulty"]:checked').value === "advanced";
+      const hasGoal = idea.detailType === "But";
+      const extra = hasGoal ? ` pour ${idea.detail}` : `, avec ${idea.detail} à ses côtés`;
+      byId("subject").textContent = capitalize(idea.character);
+      byId("scene").textContent = ` ${idea.action}${advanced ? ` ${idea.place}${extra}` : ""}.`;
+      byId("character").textContent = capitalize(idea.character);
+      byId("action").textContent = capitalize(idea.action);
+      byId("place").textContent = capitalize(idea.place);
+      byId("detail-label").textContent = idea.detailType;
+      byId("detail").textContent = capitalize(idea.detail);
+      byId("place-piece").hidden = !advanced;
+      byId("detail-piece").hidden = !advanced;
+      updateGenerateButton();
+      updateSaveButton();
+    }
+
+    function generateIdea() {
+      idea ??= {};
+      if (!locked.has("character")) idea.character = pick(pick(characters), idea.character);
+      if (!locked.has("action")) idea.action = pick(actions, idea.action);
+      if (!locked.has("place")) idea.place = pick(places, idea.place);
+      if (!locked.has("detail")) {
+        const hasGoal = Math.random() < .5;
+        idea.detailType = hasGoal ? "But" : "Objet";
+        idea.detail = pick(hasGoal ? goals : objects, idea.detail);
+      }
+      renderIdea();
+    }
+
+    async function copyIdea() {
+      const button = byId("copy");
+      const phrase = currentPhrase();
+      try {
+        await navigator.clipboard.writeText(phrase);
+      } catch {
+        const text = document.createElement("textarea");
+        text.value = phrase;
+        text.readOnly = true;
+        text.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.append(text);
+        text.select();
+        let copied = false;
+        try { copied = document.execCommand("copy"); } catch { /* Select the prompt if clipboard access fails. */ }
+        text.remove();
+        button.focus();
+        if (!copied) {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(".prompt"));
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          byId("status").textContent = "Texte sélectionné. Copiez-le manuellement.";
+          return;
+        }
+      }
+      byId("status").textContent = "Copié !";
+    }
+
+    function drawSketch() {
+      const context = byId("sketch").getContext("2d");
+      if (!context) return;
+      context.scale(2, 2);
+      context.strokeStyle = "#cbbdff";
+      context.lineWidth = 1.35;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+
+      // The orbit trail and sparkles frame the pencil.
+      context.beginPath();
+      context.moveTo(18, 117);
+      context.bezierCurveTo(-3, 129, 37, 138, 64, 125);
+      context.bezierCurveTo(86, 114, 52, 110, 40, 118);
+      context.bezierCurveTo(29, 126, 71, 133, 127, 103);
+      context.stroke();
+      for (const [x, y, size] of [[43, 61, 7], [153, 73, 10], [79, 23, 5], [156, 108, 5]]) {
+        context.beginPath();
+        context.moveTo(x - size, y);
+        context.quadraticCurveTo(x, y, x, y - size);
+        context.quadraticCurveTo(x, y, x + size, y);
+        context.quadraticCurveTo(x, y, x, y + size);
+        context.quadraticCurveTo(x, y, x - size, y);
+        context.stroke();
+      }
+
+      context.translate(67, 108);
+      context.rotate(-Math.PI / 4);
+      context.beginPath();
+      context.moveTo(0, 0);
+      context.lineTo(21, -11);
+      context.lineTo(105, -11);
+      context.quadraticCurveTo(109, -11, 109, -6);
+      context.lineTo(109, 6);
+      context.quadraticCurveTo(109, 11, 105, 11);
+      context.lineTo(21, 11);
+      context.closePath();
+      context.moveTo(21, -11);
+      context.lineTo(21, 11);
+      context.moveTo(21, -3);
+      context.lineTo(88, -3);
+      context.moveTo(21, 4);
+      context.lineTo(88, 4);
+      context.moveTo(88, -11);
+      context.lineTo(88, 11);
+      context.moveTo(94, -11);
+      context.lineTo(94, 11);
+      context.moveTo(8, -4);
+      context.lineTo(8, 4);
+      context.stroke();
+    }
+
+    function setupInstallation() {
+      const install = byId("install");
+      let installPrompt;
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        install.hidden = false;
+      });
+      install.addEventListener("click", async () => {
+        if (!installPrompt) return;
+        const prompt = installPrompt;
+        installPrompt = null;
+        try {
+          await prompt.prompt();
+        } catch {
+          byId("status").textContent = "Utilisez le menu du navigateur pour installer Le Bloc.";
+        } finally {
+          if (!installPrompt) install.hidden = true;
+        }
+      });
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        install.hidden = true;
+      });
+      if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          byId("status").textContent = "Le mode hors ligne n’a pas pu être préparé sur cette adresse.";
+        });
+      }
+    }
+
+    document.querySelector("fieldset").addEventListener("change", renderIdea);
+    byId("lock-toggle").addEventListener("click", (event) => {
+      const expanded = event.currentTarget.getAttribute("aria-expanded") === "true";
+      event.currentTarget.setAttribute("aria-expanded", String(!expanded));
+      byId("pieces").dataset.collapsed = String(expanded);
+    });
+    for (const button of lockButtons) {
+      button.addEventListener("click", () => {
+        const field = button.dataset.lock;
+        if (locked.has(field)) locked.delete(field);
+        else locked.add(field);
+        button.setAttribute("aria-pressed", String(locked.has(field)));
+        updateGenerateButton();
+      });
+    }
+    byId("generate").addEventListener("click", generateIdea);
+    byId("copy").addEventListener("click", copyIdea);
+    byId("save").addEventListener("click", () => changeCarnet(currentPhrase(), true));
+    window.addEventListener("storage", (event) => {
+      if (event.key === carnetKey || event.key === null) loadCarnet();
+    });
+    generateIdea();
+    loadCarnet();
+    drawSketch();
+    setupInstallation();
+  </script>
+</body>
+</html>

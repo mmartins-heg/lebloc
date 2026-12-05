@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Le Bloc — Idées de dessin",
+  "short_name": "Le Bloc",
+  "description": "Des idées de dessin à tirer au hasard et à garder dans ton carnet.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
+  "icons": [
+    { "src": "./icons/le-bloc-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/le-bloc-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
